@@ -52,6 +52,7 @@ docs/                   說明文件
 | 文件 | 內容 |
 |---|---|
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | 架構圖：全貌、一筆回覆的旅程、初篩流程、問答流程、信任邊界、程式結構、部署、導入路徑（哪些是示範外殼、哪些能帶走） |
+| [docs/architecture.png](docs/architecture.png)（[PDF](docs/architecture.pdf)） | 一頁技術架構圖：民眾端、回覆資料、法院端初篩、人做決定（提案書附圖的高解析度版） |
 | [docs/SECURITY_REVIEW.md](docs/SECURITY_REVIEW.md) | 安全與架構審查：所有發現與處理狀態 |
 | [docs/INTEGRATION.md](docs/INTEGRATION.md) | 介接規格：不用知道司法院內部系統也接得上（輸入輸出格式、匯入表格檔、三種接法、導入前要確認的事） |
 | [docs/SELECTION.md](docs/SELECTION.md) | 國民法官怎麼選出來：備選、候選、調查表審核、選任期日四個階段，以及「除名」和「裁定不選任」的差別（依條文） |
