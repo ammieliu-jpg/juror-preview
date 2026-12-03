@@ -174,11 +174,18 @@ const answerQuiz = async (p, picks) => { for (let i = 0; i < picks.length; i++) 
  */
 async function playToEnd(p, onQuiz) {
   const AVOID = /重播|重新填寫|不表態|再玩一次/; // 會繞回原處的選項
-  const stages = new Set();
+  const stages = new Set(), tools = new Set();
   for (let i = 0; i < 1000; i++) {
     const s = await state(p);
     stages.add(s.stage.slice(0, 9));
-    if (/謝謝你走完這次預演/.test(s.text) && s.choices.length) return { done: true, stages };
+    if (/謝謝你走完這次預演/.test(s.text) && s.choices.length) return { done: true, stages, tools };
+    // 免登入小工具（事由初步判斷、準備清單）是另一層視窗：打開過就確認畫得出來，再關掉
+    if (await p.locator('#tool').isVisible()) {
+      tools.add(await p.locator('#toolDoc h3').first().textContent());
+      await p.click('#toolDoc [data-x]');
+      await p.waitForTimeout(40);
+      continue;
+    }
     if (s.modal) {
       if (s.hold) { await p.locator('#hold').dispatchEvent('pointerdown'); await p.waitForTimeout(2600); continue; }
       if (await p.locator('#doc #qzGo').count() && onQuiz) { await onQuiz(p); await p.waitForTimeout(40); continue; }
@@ -193,7 +200,7 @@ async function playToEnd(p, onQuiz) {
     }
     await p.waitForTimeout(40);
   }
-  return { done: false, stages };
+  return { done: false, stages, tools };
 }
 
 for (const [name, device] of [['iPhone SE', 'iPhone SE'], ['筆電 1366×768', LAPTOP]]) test(`民眾端（${name}）：從頭玩到結尾，沒有任何錯誤`, async () => {
@@ -201,6 +208,26 @@ for (const [name, device] of [['iPhone SE', 'iPhone SE'], ['筆電 1366×768', L
   const r = await playToEnd(p); // 小測驗按「跳過」
   assert.ok(r.done, '沒有走到結尾');
   assert.ok(r.stages.has('STAGE 8/8'), '要經過第 8 關');
+  assert.deepEqual(p.errors, []);
+  await p.context().close();
+});
+
+test('民眾端（iPhone SE）：免登入小工具：初步判斷寫出草稿、準備清單只列原文，頁面沒有 PartyRock 連結', async () => {
+  const p = await open('iPhone SE', 'index.html');
+  assert.equal(await p.locator('a[href*="partyrock"]').count(), 0, '民眾端不再連到 PartyRock');
+  await p.evaluate(() => { openTool('check'); });
+  await p.fill('#ckText', '我是大學三年級學生，平日要上課');
+  await p.click('#ckGo');
+  assert.match(await p.textContent('#ckOut'), /得拒絕[\s\S]*第16條第3款/);
+  assert.match(await p.inputValue('#ckDraft'), /陳明拒絕被選任[\s\S]*敬請法院審核/);
+  await p.fill('#ckText', '我有犯罪紀錄，之前被判緩刑');
+  await p.click('#ckGo');
+  assert.match(await p.textContent('#ckOut'), /不得擔任[\s\S]*第13條/);
+  await p.click('#toolDoc [data-tab="guide"]');
+  await p.check('#toolDoc input[name=gdRole]');
+  await p.click('#gdGo');
+  assert.ok(await p.locator('#gdOut .qa-card').count() > 0, '準備清單要列出常見問答');
+  assert.deepEqual(await p.evaluate(() => [document.documentElement.scrollWidth <= innerWidth + 1]), [true]);
   assert.deepEqual(p.errors, []);
   await p.context().close();
 });
