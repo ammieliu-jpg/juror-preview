@@ -818,7 +818,7 @@ async function send(q){
       const r=await sampleFn(msgs,{cache:false,onText:({text})=>{out.textContent=text}});
       out.textContent=r.text; delibHist.push({role:'assistant',content:r.text});
     } else {
-      const j=await proxyDelib(q); out.textContent=j.reply;
+      const j=await proxyDelib(q); out.textContent=String(j.reply||'').replace(/\*\*|__|^#+\s*/gm,'');  // 模型偶爾用 Markdown 粗體、標題，純文字顯示時拿掉符號
       if(j.left===0) addMsg('sys','這場討論的回合數用完了。請關閉手機，回到遊戲繼續評議。');
     }
   }catch(err){

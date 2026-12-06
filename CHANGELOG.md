@@ -5,6 +5,8 @@
 - `index.html` 的 `AI_PROXY` 填入已部署的 Apps Script 網址（`apps-script/PublicAI.gs`，獨立的個人帳號專案），第 7 關會出現「和 AI 法官自由討論」，民眾不用登入
 - 代理關閉（指令碼屬性 `PUBLIC_AI` 改成 `off`）、額度用完或連不上時，遊戲自動照劇本評議
 - 網址是公開的；金鑰與評議提示詞只在伺服器端
+- 代理預設模型改為 `gemini-3.5-flash-lite`（新帳號已不能用 2.5 Flash），並拿掉 3.x 不接受的 `thinkingBudget`
+- 遊戲顯示 AI 回覆時拿掉 Markdown 粗體、標題符號；新增瀏覽器測試（假的代理回應）
 
 ## 2026-12-03　民眾端完全免登入（併入 11/04 開發的版本）
 
