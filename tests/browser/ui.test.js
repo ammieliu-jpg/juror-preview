@@ -342,3 +342,34 @@ for (const file of ['import-utf8.csv', 'import-big5.csv']) {
     await p.context().close();
   });
 }
+
+test('民眾端（iPhone 13）：AI 代理開啟時可以進 AI 評議室，回覆的 Markdown 符號會拿掉', async () => {
+  const ctx = await browser.newContext({ ...devices['iPhone 13'], reducedMotion: 'reduce' });
+  await ctx.route(url => !url.href.startsWith(base), r => r.abort());
+  // 後註冊的 route 優先：把 AI 代理換成假的回應，測試不連外
+  const posts = [];
+  await ctx.route(url => url.hostname === 'script.google.com', r => {
+    const req = r.request();
+    if (req.method() === 'GET') return r.fulfill({ contentType: 'application/json', body: '{"on":true,"kinds":["delib"]}' });
+    posts.push(JSON.parse(req.postData()));
+    return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ reply: '**爭點一**：審判長請大家發言。\n## 投票\n國民法官 1 號：我覺得是故意。', left: 15 }) });
+  });
+  const p = await ctx.newPage();
+  const errors = [];
+  p.on('pageerror', e => errors.push(e.message));
+  await p.goto(base);
+  await p.waitForFunction(() => delibAvailable(), null, { timeout: 5000 });
+  await p.evaluate(() => { openDelib(); });
+  await p.fill('#phInput', '開始');
+  await p.press('#phInput', 'Enter');
+  await p.waitForFunction(() => [...document.querySelectorAll('#msgs *')].some(e => e.textContent.includes('審判長請大家發言')), null, { timeout: 5000 });
+  const text = await p.evaluate(() => document.getElementById('msgs').textContent);
+  assert.equal(posts.length, 1);
+  assert.equal(posts[0].kind, 'delib');
+  assert.equal(posts[0].text, '開始');
+  assert.match(posts[0].sid, /^[A-Za-z0-9_-]{16,64}$/);
+  assert.ok(!text.includes('**') && !text.includes('##'), text);
+  assert.match(text, /爭點一：審判長請大家發言/);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
