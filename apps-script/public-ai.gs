@@ -17,7 +17,7 @@
  * 指令碼屬性（專案設定 → 指令碼屬性）：
  *   GEMINI_API_KEY   必填。AI Studio 申請的金鑰（可以和模組 6 同一把，額度會共用）
  *   PUBLIC_AI        必填。設成 on 才會回應；改成 off 就立刻關閉（緊急開關，不用重新部署）
- *   GEMINI_MODEL     選填。預設 gemini-2.5-flash
+ *   GEMINI_MODEL     選填。預設 gemini-3.5-flash-lite（新帳號已不能用 2.5 Flash）
  *   PER_MINUTE       選填。全站每分鐘上限，預設 8（免費版 Flash 每分鐘 10 次，留一點給模組 6）
  *   PER_DAY          選填。全站每天上限，預設 200
  *
@@ -25,7 +25,7 @@
  *   複製網址（…/exec），貼到 index.html 的 AI_PROXY。
  */
 
-const PUBLIC_DEFAULT_MODEL = 'gemini-2.5-flash';
+const PUBLIC_DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 const PUBLIC_LIMITS = {
   perMinute: 8, perDay: 200,
   turns: 16,      // 一場評議最多 16 個回合（三個爭點綽綽有餘）
