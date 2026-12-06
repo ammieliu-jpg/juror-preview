@@ -125,7 +125,7 @@ function callGemini_(contents) {
   const body = {
     systemInstruction: { parts: [{ text: DELIB_PROMPT }] },
     contents,
-    generationConfig: { temperature: 0.7, maxOutputTokens: 800, thinkingConfig: { thinkingBudget: 0 } },
+    generationConfig: { temperature: 0.7, maxOutputTokens: 2048 },  // 不設 thinkingConfig：3.x 模型不接受 thinkingBudget；思考也算在輸出上限內，所以放寬，回覆另外截到 900 字
   };
   const res = UrlFetchApp.fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: 'post', contentType: 'application/json', headers: { 'x-goog-api-key': key },
