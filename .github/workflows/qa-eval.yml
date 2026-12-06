@@ -17,5 +17,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm i --no-save @huggingface/transformers@3.0.2
+      - run: npm i --no-save @huggingface/transformers@3.0.2 --onnxruntime-node-install-cuda=skip
       - run: npm run eval:qa
