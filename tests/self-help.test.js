@@ -84,3 +84,49 @@ test('checkSituation：第 13 條（犯罪紀錄等）判為可能不得擔任�
   assert.match(r.tips.join(''), /不是「可以拒絕」/);
   assert.notEqual(H.checkSituation('我爸爸有前科').verdict, 'cannot');
 });
+
+// 2026-12-08：依獨立測試集找到的法律錯誤（說法另外寫，不照抄測試集）
+const LEGAL = [
+  ['我曾經被移送地檢署，最後檢察官不起訴', 'none'],       // 不起訴不是事由
+  ['八年前判刑5個月緩刑2年，期滿也沒有被撤銷', 'none'],   // 緩刑期滿逾 2 年
+  ['今年初緩刑才期滿', 'cannot'],                         // 期滿未逾 2 年
+  ['我有前科', 'more'],                                   // 要知道是哪種處分
+  ['我怕被告會找到我家', 'none'],                         // 案件的被告，不是自己被告
+  ['我在高等法院當法警', 'cannot'],
+  ['目前在看守所擔任管理員', 'cannot'],
+  ['現在在海軍服義務役', 'cannot'],
+  ['我是替代役男', 'none'],
+  ['我是市議員', 'cannot'],
+  ['律師考試及格，在事務所當法務', 'cannot'],
+  ['律師考了三次都沒考上', 'none'],
+  ['我在法院旁邊的便利商店上班', 'none'],                 // 在法院附近工作不是第 14 條
+  ['國小畢業就去工作了，民國75年次', 'cannot'],           // 未完成國民教育
+  ['本人民國42年3月生', 'may'],
+  ['西元1948年出生', 'may'],
+  ['虛歲七十', 'more'],
+  ['我下週才滿70歲', 'none'],
+  ['我是研究生', 'may'],
+  ['在職專班碩一', 'may'],
+  ['我以前是老師，已經退休', 'none'],
+  ['去年剛從高中畢業，在打工', 'none'],
+  ['公司不准我請假', 'none'],                              // 不是第 8 款
+  ['那幾天剛好要參加國家考試，已經報名', 'judge'],
+  ['家裡被淹水，不過都修好了', 'none'],
+  ['兩個小孩讀幼兒園，外婆也會幫忙接送', 'none'],
+  ['要照顧媽媽', 'more'],
+  ['有憂鬱的情況', 'more'],
+  ['憂鬱症固定在身心科回診吃藥', 'judge'],
+];
+for (const [text, verdict] of LEGAL) {
+  test(`checkSituation（法律修正）：「${text}」→ ${verdict}`, () => assert.equal(check(text).verdict, verdict));
+}
+
+test('獨立測試集：民眾端沒有「不得擔任」的嚴重錯判', () => {
+  const { cases, rocYear } = require('./fixtures/holdout.json');
+  const MAP = { cannot: '不得擔任', may: '得拒絕', judge: '得拒絕', none: '無', more: '資料不足' };
+  const bad = cases.filter(c => {
+    const got = MAP[H.checkSituation(c.note, { rocYear }).verdict];
+    return (got === '不得擔任') !== (c.gold === '不得擔任') && (got === '不得擔任' || got === '無');
+  }).map(c => c.id);
+  assert.deepEqual(bad, []);
+});
