@@ -12,6 +12,7 @@ jobs:
           node-version: 22
       - run: npm run check   # Code.gs 是否同步＋單元測試
       - run: npm run eval    # 規則層誤放行 > 0 會失敗
+      - run: npm run eval:holdout    # 獨立測試集：法院端誤放行 > 0 會失敗
 
   # 用真的瀏覽器操作網頁：民眾端用手機尺寸（含從頭玩到結尾），法院端用電腦尺寸
   browser:
