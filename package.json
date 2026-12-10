@@ -10,7 +10,7 @@
     "check": "node scripts/build-gs.mjs --check && node --test tests/*.test.js",
     "test:browser": "node --test tests/browser/*.test.js",
     "eval:qa": "node tests/qa-eval.js",
-    "eval:holdout": "node tests/eval-holdout.js"
+    "eval:holdout": "node tests/eval-holdout.js && node tests/eval-holdout.js --file tests/fixtures/holdout2.json"
   },
   "engines": { "node": ">=20" }
 }
